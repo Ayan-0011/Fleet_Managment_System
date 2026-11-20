@@ -1,0 +1,572 @@
+.maintenance-page {
+    padding: 28px;
+    background: #f7f8fa;
+    min-height: 100vh;
+}
+
+/* Header */
+
+.maintenance-header {
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.maintenance-header h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.maintenance-header p {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* Summary */
+
+.maintenance-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.maintenance-summary-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.maintenance-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.maintenance-icon.blue {
+    background: #eaf2ff;
+    color: #2563eb;
+}
+
+.maintenance-icon.green {
+    background: #eafaf0;
+    color: #16a34a;
+}
+
+.maintenance-icon.orange {
+    background: #fff4e6;
+    color: #ea580c;
+}
+
+.maintenance-summary-card span {
+    display: block;
+    color: #6b7280;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.maintenance-summary-card h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 21px;
+}
+
+/* Section */
+
+.maintenance-section {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.maintenance-section-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.maintenance-section-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #1f2937;
+}
+
+.maintenance-section-header p {
+    margin: 5px 0 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+/* Table */
+
+.maintenance-table-wrapper {
+    overflow-x: auto;
+}
+
+.tb {
+    margin-top: 20px;
+}
+
+.maintenance-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+.maintenance-table th {
+    background: #f9fafb;
+    padding: 13px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.maintenance-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #f0f1f3;
+    color: #374151;
+    font-size: 13px;
+}
+
+.maintenance-table tbody tr {
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.maintenance-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+.maintenance-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Driver */
+
+.driver-cell {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 140px;
+}
+
+.driver-cell img,
+.driver-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+.driver-cell img {
+    object-fit: cover;
+}
+
+.driver-avatar {
+    background: #e5e7eb;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.vehicle-number {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.trip-route {
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+/* View Button */
+
+.view-maintenance-btn {
+    border: 1px solid #d1d5db;
+    background: white;
+    color: #374151;
+    padding: 7px 11px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.view-maintenance-btn:hover {
+    background: #f3f4f6;
+}
+
+/* Empty / Loading */
+
+.maintenance-message {
+    padding: 50px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* Modal */
+
+.maintenance-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.maintenance-detail-modal {
+    width: 100%;
+    max-width: 600px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+.maintenance-modal-header {
+    padding: 20px 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.maintenance-modal-header h2 {
+    margin: 0;
+    font-size: 19px;
+    color: #111827;
+}
+
+.maintenance-modal-header p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.close-maintenance-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 7px;
+    background: #f3f4f6;
+    color: #4b5563;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-maintenance-btn:hover {
+    background: #e5e7eb;
+}
+
+/* Highlight */
+
+.maintenance-detail-highlight {
+    margin: 20px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #f8fafc;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.maintenance-detail-highlight span {
+    display: block;
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 5px;
+}
+
+.maintenance-detail-highlight strong {
+    font-size: 20px;
+    color: #111827;
+}
+
+/* Detail Grid */
+
+.maintenance-detail-grid {
+    padding: 0 20px 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.maintenance-detail-item {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f1f3;
+}
+
+.maintenance-detail-item span {
+    display: block;
+    color: #6b7280;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.maintenance-detail-item strong {
+    color: #1f2937;
+    font-size: 14px;
+}
+
+.maintenance-modal-loading {
+    padding: 50px;
+    text-align: center;
+    color: #6b7280;
+}
+.im{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+    .maintenance-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .maintenance-page {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 550px) {
+    .maintenance-detail-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .maintenance-header{
+        flex-direction: column;
+        gap: 15px;
+    }
+    .maintenance-detail-highlight {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------------------------------------------------
+   Add Maintenance Record modal — redesign
+   Append these rules to Maintenance.css (they replace
+   the old .add-maintenance-modal styling if present).
+--------------------------------------------------- */
+
+.maintenance-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+    animation: overlayFadeIn 0.15s ease-out;
+}
+
+@keyframes overlayFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.add-maintenance-modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalRiseIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalRiseIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.add-maintenance-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #eef0f3;
+}
+
+.add-maintenance-header h2 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 2px 0;
+}
+
+.add-maintenance-header p {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.close-maintenance-btn {
+    background: #f3f4f6;
+    border: none;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+}
+
+.close-maintenance-btn:hover {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.add-maintenance-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.add-maintenance-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-error-banner {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.form-group input,
+.form-group select {
+    border: 1px solid #e0e2e7;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+    color: #111827;
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.form-group select:disabled,
+.form-group input:disabled {
+    background: #f9fafb;
+    color: #9ca3af;
+}
+
+.add-maintenance-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid #eef0f3;
+    background: #fafafa;
+}
+
+.cancel-btn {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid #e0e2e7;
+    background: #fff;
+    color: #374151;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.cancel-btn:hover {
+    background: #f3f4f6;
+}
+
+.save-maintenance-btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    background: #4f46e5;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.save-maintenance-btn:hover:not(:disabled) {
+    background: #4338ca;
+}
+
+.save-maintenance-btn:disabled {
+    background: #a5a6f6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
