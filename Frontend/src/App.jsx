@@ -30,13 +30,15 @@ import Admin_Fuel from './Pages/Admin/Admin_Fuel'
 import Fleet_Maintenance from './Pages/Fleet_Manager/Fleet_Maintenance'
 import Admin_Report from './Pages/Admin/Admin_Report'
 import Admin_Dashboard from './Pages/Admin/Admin_Dashboard'
+import Landing from './Pages/Landing'
 
 const App = () => {
   return (
     <BrowserRouter>
       <Routes>
 
-        <Route path='/' element={<><Login /></>} />
+        <Route path='/' element={<><Landing /></>} />
+        <Route path='/login' element={<><Login /></>} />
         <Route path='/dashboard/' element={<><Protect> <Dashborad /> </Protect></>} />
 
         <Route path="/admin" element={<Protect><Layout /></Protect>} >
