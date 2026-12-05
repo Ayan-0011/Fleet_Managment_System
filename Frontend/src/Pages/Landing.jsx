@@ -1,105 +1,217 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Truck, Users, Route, Fuel, Wrench, BarChart3, ShieldCheck, ArrowRight } from "lucide-react";
+import {
+  Truck, Users, Route, Fuel, Wrench, BarChart3, ShieldCheck, KeyRound,
+  History, Gauge, ArrowRight, Menu, X, ChevronDown, CalendarClock, Check,
+} from "lucide-react";
 import { useAuth } from "../Context/AuthContext";
 import Logo from "../Components/Logo";
-import "../Style/login.css";      // design tokens (--fm-*) + logo styles
+import useReveal from "../Hooks/useRevaeal";
+import "../Style/login.css"; // brand tokens (--fm-*) + Logo styles
 import "../Style/Landing.css";
 
-const features = [
-  { icon: Truck, title: "Vehicle Management", text: "Track every vehicle's status, capacity, insurance, permit and service due dates in one place." },
-  { icon: Users, title: "Driver Management", text: "Maintain driver profiles, license details and live availability." },
-  { icon: Route, title: "Trip Dispatching", text: "Assign driver and vehicle, then follow each trip from scheduled to closed." },
-  { icon: Fuel, title: "Fuel Logs", text: "Drivers log fuel after delivery so every trip has cost and mileage data." },
-  { icon: Wrench, title: "Maintenance", text: "Record services and plan the next service date for each vehicle." },
-  { icon: BarChart3, title: "Dashboards & Reports", text: "Charts and summaries to understand trips, costs and fleet usage." },
+/* ---------- content (only features that exist in the product) ---------- */
+const NAV = [["Features", "#features"], ["Why FleetOps", "#why"], ["Roles", "#roles"], ["FAQ", "#faq"]];
+
+const WHY = [
+  { icon: Gauge, title: "Capacity-safe dispatch", text: "A trip cannot be created if cargo weight exceeds the vehicle capacity." },
+  { icon: History, title: "Trip status history", text: "Every status change is stored with a timestamp, so each trip has a clear trail." },
+  { icon: Fuel, title: "Fuel before closing", text: "A trip can only be closed after the driver adds its fuel details." },
+  { icon: KeyRound, title: "Role-based access", text: "Admin, fleet manager, dispatcher and driver each see only what they need." },
 ];
 
-const roles = [
-  ["Admin", "Manages users, vehicles, drivers, reports"],
-  ["Fleet Manager", "Maintenance, vehicles, drivers, fuel"],
-  ["Dispatcher", "Creates and monitors trips"],
-  ["Driver", "Updates trip status, logs fuel"],
+const ROLES = [
+  [ShieldCheck, "Admin", "Manages users, vehicles, drivers, fuel and reports."],
+  [Wrench, "Fleet Manager", "Handles vehicles, drivers and maintenance records."],
+  [Route, "Dispatcher", "Creates trips by assigning an available driver and vehicle."],
+  [Truck, "Driver", "Moves trips forward and logs fuel after delivery."],
 ];
 
-const steps = ["Add vehicles & drivers", "Dispatcher creates a trip", "Driver delivers & logs fuel", "Trip closed, reports updated"];
+const FAQ = [
+  ["Which roles does FleetOps support?", "Four roles: admin, fleet manager, dispatcher and driver. Each has its own workspace and permissions."],
+  ["How does a trip move through the system?", "A trip goes scheduled, in-transit, delivered, then closed. The driver updates each step in order."],
+  ["Why can't I close a trip?", "A fuel log must be added after delivery before the trip can be closed."],
+  ["What is tracked for each vehicle?", "Registration, type, fuel type, capacity, status, and insurance, permit and service due dates."],
+];
 
+/* ---------- small visual mockups (sample data, built with CSS) ---------- */
+const Chip = ({ tone = "blue", children }) => <span className={`lp-chip ${tone}`}>{children}</span>;
+
+function DashboardMock() {
+  const bars = [38, 52, 44, 66, 58, 78, 70, 90];
+  return (
+    <div className="lp-mock" aria-hidden="true">
+      <div className="lp-mock-bar"><i /><i /><i /><span>Dashboard</span></div>
+      <div className="lp-mock-body">
+        <div className="lp-kpis">
+          {[["Vehicles", Truck], ["Drivers", Users], ["Active trips", Route], ["Service due", CalendarClock]].map(([l, Icon]) => (
+            <div key={l} className="lp-kpi"><Icon size={16} /><small>{l}</small><b>00</b></div>
+          ))}
+        </div>
+        <div className="lp-mock-grid">
+          <div className="lp-panel">
+            <small>Trips overview</small>
+            <div className="lp-bars">{bars.map((h, i) => <span key={i} style={{ height: `${h}%` }} />)}</div>
+          </div>
+          <div className="lp-panel">
+            <small>Recent trips</small>
+            {[["Scheduled", "amber"], ["In-transit", "blue"], ["Delivered", "green"]].map(([s, t]) => (
+              <div key={s} className="lp-row"><span className="lp-line" /><Chip tone={t}>{s}</Chip></div>
+            ))}
+          </div>
+        </div>
+        <p className="lp-note">Illustrative preview with sample data</p>
+      </div>
+    </div>
+  );
+}
+
+const VehicleMock = () => (
+  <div className="lp-card lp-visual" aria-hidden="true">
+    {[["Truck", "Available", "green"], ["Mini Truck", "In-use", "blue"], ["Van", "Available", "green"]].map(([t, s, tone]) => (
+      <div key={t} className="lp-row lp-row-lg"><div className="lp-ico"><Truck size={18} /></div><div><b>{t}</b><small>Insurance · Permit · Service</small></div><Chip tone={tone}>{s}</Chip></div>
+    ))}
+  </div>
+);
+
+const TripMock = () => (
+  <div className="lp-card lp-visual" aria-hidden="true">
+    <ol className="lp-steps">
+      {["Scheduled", "In-transit", "Delivered", "Closed"].map((s, i) => (
+        <li key={s} className={i < 3 ? "done" : ""}><span>{i < 3 ? <Check size={14} /> : i + 1}</span>{s}</li>
+      ))}
+    </ol>
+    <p className="lp-note">Fuel log required before closing</p>
+  </div>
+);
+
+const FuelMock = () => (
+  <div className="lp-card lp-visual" aria-hidden="true">
+    {[["Fuel log", Fuel], ["Maintenance record", Wrench], ["Next service date", CalendarClock]].map(([t, Icon]) => (
+      <div key={t} className="lp-row lp-row-lg"><div className="lp-ico"><Icon size={18} /></div><b>{t}</b><span className="lp-line" /></div>
+    ))}
+  </div>
+);
+
+const FEATURES = [
+  { id: "vehicles", title: "Vehicles & drivers, organised", text: "Keep every vehicle and driver record in one place, with the dates that matter.",
+    points: ["Capacity, fuel type and live status", "Insurance, permit and service due dates", "Driver license details and availability"], mock: <VehicleMock /> },
+  { id: "trips", title: "Trips from schedule to close", text: "Dispatchers assign an available driver and vehicle; drivers update progress step by step.",
+    points: ["Four clear trip stages", "Timestamped status history", "Driver and vehicle freed on close"], mock: <TripMock /> },
+  { id: "fuel", title: "Fuel and maintenance tracking", text: "Capture running costs and plan servicing so vehicles stay road-ready.",
+    points: ["Litres, cost and odometer per trip", "Service type, cost and next due date", "Reports and charts for admins"], mock: <FuelMock /> },
+];
+
+/* ---------- page ---------- */
 export default function Landing() {
   const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  useReveal();
+
   const cta = user ? { to: "/dashboard", label: "Go to Dashboard" } : { to: "/login", label: "Sign In" };
 
   return (
     <div className="fm-root lp">
       <header className="lp-nav">
-        <Logo />
-        <nav className="lp-links">
-          <a href="#features">Features</a>
-          <a href="#how">How it works</a>
-          <a href="#roles">Roles</a>
+        <a href="#top" aria-label="FleetOps home"><Logo /></a>
+        <nav className={`lp-links ${open ? "open" : ""}`} aria-label="Main">
+          {NAV.map(([l, h]) => <a key={l} href={h} onClick={() => setOpen(false)}>{l}</a>)}
         </nav>
-        <Link to={cta.to} className="lp-btn lp-btn-sm">{cta.label}</Link>
+        <div className="lp-nav-cta">
+          <Link to={cta.to} className="lp-btn lp-btn-sm">{cta.label}</Link>
+          <button className="lp-burger" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu" aria-expanded={open}>
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </header>
 
-      <section className="lp-hero">
-        <div className="lp-hero-text">
-          <span className="lp-badge">Fleet & Driver Management System</span>
-          <h1>Manage your entire fleet from one dashboard.</h1>
-          <p>Vehicles, drivers, trips, fuel and maintenance, organised with role-based access for your whole team.</p>
-          <div className="lp-actions">
+      <main id="top">
+        <section className="lp-hero">
+          <span className="lp-pill rv">Fleet Management System</span>
+          <h1 className="rv">Modern Fleet & Logistics <br />Command Center</h1>
+          <p className="rv">Manage vehicles, drivers, trips, fuel and maintenance from one role-based dashboard.</p>
+          <div className="lp-actions rv">
             <Link to={cta.to} className="lp-btn">{cta.label} <ArrowRight size={18} /></Link>
             <a href="#features" className="lp-btn lp-btn-ghost">Explore features</a>
           </div>
-        </div>
-        <div className="lp-hero-card" aria-hidden="true">
-          {["scheduled", "in-transit", "delivered", "closed"].map((s, i) => (
-            <div key={s} className="lp-flow-row">
-              <span className="lp-dot" data-i={i} />
-              <span>Trip status</span>
-              <strong>{s}</strong>
+          <div className="lp-hero-mock rv"><DashboardMock /></div>
+        </section>
+
+        <section className="lp-intro rv">
+          <h2>Everything your fleet runs on</h2>
+          <p>Centralise operations, assign work with confidence and keep every trip accountable.</p>
+        </section>
+
+        <section id="features">
+          {FEATURES.map((f, i) => (
+            <div key={f.id} className={`lp-feature ${i % 2 ? "flip" : ""}`}>
+              <div className="lp-feature-text rv">
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+                <ul>{f.points.map((p) => <li key={p}><Check size={16} />{p}</li>)}</ul>
+              </div>
+              <div className="rv">{f.mock}</div>
             </div>
           ))}
+        </section>
+
+        <section id="why" className="lp-block">
+          <h2 className="rv">Why teams choose FleetOps</h2>
+          <p className="lp-sub rv">Business rules are built into the workflow, not left to memory.</p>
+          <div className="lp-grid4">
+            {WHY.map(({ icon: Icon, title, text }) => (
+              <article key={title} className="lp-tint rv">
+                <div className="lp-ico"><Icon size={20} /></div>
+                <h4>{title}</h4><p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="roles" className="lp-block">
+          <h2 className="rv">One platform, four workspaces</h2>
+          <p className="lp-sub rv">Each role gets a focused view of the same fleet data.</p>
+          <div className="lp-grid4">
+            {ROLES.map(([Icon, name, text]) => (
+              <article key={name} className="lp-card rv">
+                <div className="lp-ico"><Icon size={20} /></div>
+                <h4>{name}</h4><p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="faq" className="lp-block lp-faq">
+          <h2 className="rv">Frequently asked questions</h2>
+          <div className="lp-faq-grid">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="lp-card rv">
+                <summary>{q}<ChevronDown size={18} /></summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-cta rv">
+          <h2>Ready to take control of your fleet?</h2>
+          <p>Sign in to your workspace and start managing operations.</p>
+          <Link to={cta.to} className="lp-btn lp-btn-light">{cta.label} <ArrowRight size={18} /></Link>
+        </section>
+      </main>
+
+      <footer className="lp-footer">
+        <div className="lp-footer-top">
+          <div><Logo /><p>Fleet management for vehicles, drivers, trips, fuel and maintenance.</p></div>
+          <nav aria-label="Footer">
+            <b>Product</b>
+            {NAV.map(([l, h]) => <a key={l} href={h}>{l}</a>)}
+            <Link to="/login">Sign In</Link>
+          </nav>
         </div>
-      </section>
-
-      <section id="features" className="lp-section">
-        <h2>Everything your fleet needs</h2>
-        <div className="lp-grid">
-          {features.map(({ icon: Icon, title, text }) => (
-            <article key={title} className="lp-card">
-              <div className="lp-icon"><Icon size={22} /></div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="how" className="lp-section lp-alt">
-        <h2>How it works</h2>
-        <ol className="lp-steps">
-          {steps.map((s, i) => (
-            <li key={s}><span>{i + 1}</span>{s}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section id="roles" className="lp-section">
-        <h2><ShieldCheck size={26} /> Built for every role</h2>
-        <div className="lp-grid lp-grid-4">
-          {roles.map(([name, text]) => (
-            <article key={name} className="lp-card">
-              <h3>{name}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="lp-cta">
-        <h2>Ready to get started?</h2>
-        <Link to={cta.to} className="lp-btn">{cta.label} <ArrowRight size={18} /></Link>
-      </section>
-
-      <footer className="lp-footer">© {new Date().getFullYear()} Fleet Management System</footer>
+        <small>© {new Date().getFullYear()} FleetOps. All rights reserved.</small>
+        <div className="lp-wordmark" aria-hidden="true">FleetOps</div>
+      </footer>
     </div>
   );
 }
