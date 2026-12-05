@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Truck, Users, Route, Fuel, Wrench, BarChart3, ShieldCheck, KeyRound,
@@ -78,7 +78,7 @@ const TripMock = () => (
   <div className="lp-card lp-visual" aria-hidden="true">
     <ol className="lp-steps">
       {["Scheduled", "In-transit", "Delivered", "Closed"].map((s, i) => (
-        <li key={s} className={i < 3 ? "done" : ""} style={{ transitionDelay: `${0.2 + i * 0.15}s` }}><span>{i < 3 ? <Check size={14} /> : i + 1}</span>{s}</li>
+        <li key={s} style={{ transitionDelay: `${0.2 + i * 0.15}s` }}><span>{i + 1}</span>{s}</li>
       ))}
     </ol>
     <p className="lp-note">Fuel log required before closing</p>
@@ -107,20 +107,37 @@ export default function Landing() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(0);
+  const navRef = useRef(null);
   useReveal();
+
+  // close the mobile menu on outside tap or Escape
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => { if (navRef.current && !navRef.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   const cta = user ? { to: "/dashboard", label: "Go to Dashboard" } : { to: "/login", label: "Sign In" };
 
   return (
     <div className="fm-root lp">
-      <header className="lp-nav">
+      <header className="lp-nav" ref={navRef}>
         <a href="#top" aria-label="FleetOps home"><Logo /></a>
-        <nav className={`lp-links ${open ? "open" : ""}`} aria-label="Main">
+        <nav id="lp-menu" className={`lp-links ${open ? "open" : ""}`} aria-label="Main">
           {NAV.map(([l, h]) => <a key={l} href={h} onClick={() => setOpen(false)}>{l}</a>)}
+          <Link to={cta.to} className="lp-btn lp-menu-cta" onClick={() => setOpen(false)}>{cta.label}</Link>
         </nav>
         <div className="lp-nav-cta">
           <Link to={cta.to} className="lp-btn lp-btn-sm">{cta.label}</Link>
-          <button className="lp-burger" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu" aria-expanded={open}>
+          <button className="lp-burger" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu" aria-expanded={open} aria-controls="lp-menu">
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
