@@ -13,6 +13,8 @@ export default function useReveal() {
         entries.forEach((e) => {
           if (e.isIntersecting) {
             e.target.classList.add("in");
+            const t = e.target;
+            setTimeout(() => t.classList.add("done"), 1300); // drop stagger delay so hovers feel instant
             io.unobserve(e.target);
           }
         }),

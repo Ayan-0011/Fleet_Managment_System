@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../Context/AuthContext";
 import Logo from "../Components/Logo";
-import useReveal from "../Hooks/useRevaeal";
+import useReveal from "../Hooks/useReveal";
 import "../Style/login.css"; // brand tokens (--fm-*) + Logo styles
 import "../Style/Landing.css";
 
@@ -51,7 +51,7 @@ function DashboardMock() {
         <div className="lp-mock-grid">
           <div className="lp-panel">
             <small>Trips overview</small>
-            <div className="lp-bars">{bars.map((h, i) => <span key={i} style={{ height: `${h}%` }} />)}</div>
+            <div className="lp-bars">{bars.map((h, i) => <span key={i} style={{ height: `${h}%`, transitionDelay: `${0.4 + i * 0.07}s` }} />)}</div>
           </div>
           <div className="lp-panel">
             <small>Recent trips</small>
@@ -78,7 +78,7 @@ const TripMock = () => (
   <div className="lp-card lp-visual" aria-hidden="true">
     <ol className="lp-steps">
       {["Scheduled", "In-transit", "Delivered", "Closed"].map((s, i) => (
-        <li key={s} className={i < 3 ? "done" : ""}><span>{i < 3 ? <Check size={14} /> : i + 1}</span>{s}</li>
+        <li key={s} className={i < 3 ? "done" : ""} style={{ transitionDelay: `${0.2 + i * 0.15}s` }}><span>{i < 3 ? <Check size={14} /> : i + 1}</span>{s}</li>
       ))}
     </ol>
     <p className="lp-note">Fuel log required before closing</p>
@@ -106,6 +106,7 @@ const FEATURES = [
 export default function Landing() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [faqOpen, setFaqOpen] = useState(0);
   useReveal();
 
   const cta = user ? { to: "/dashboard", label: "Go to Dashboard" } : { to: "/login", label: "Sign In" };
@@ -128,13 +129,13 @@ export default function Landing() {
       <main id="top">
         <section className="lp-hero">
           <span className="lp-pill rv">Fleet Management System</span>
-          <h1 className="rv">Modern Fleet & Logistics <br />Command Center</h1>
-          <p className="rv">Manage vehicles, drivers, trips, fuel and maintenance from one role-based dashboard.</p>
-          <div className="lp-actions rv">
+          <h1 className="rv" style={{ "--d": ".08s" }}>Modern Fleet & Logistics <br />Command Center</h1>
+          <p className="rv" style={{ "--d": ".16s" }}>Manage vehicles, drivers, trips, fuel and maintenance from one role-based dashboard.</p>
+          <div className="lp-actions rv" style={{ "--d": ".24s" }}>
             <Link to={cta.to} className="lp-btn">{cta.label} <ArrowRight size={18} /></Link>
             <a href="#features" className="lp-btn lp-btn-ghost">Explore features</a>
           </div>
-          <div className="lp-hero-mock rv"><DashboardMock /></div>
+          <div className="lp-hero-mock rv" style={{ "--d": ".32s" }}><DashboardMock /></div>
         </section>
 
         <section className="lp-intro rv">
@@ -159,8 +160,8 @@ export default function Landing() {
           <h2 className="rv">Why teams choose FleetOps</h2>
           <p className="lp-sub rv">Business rules are built into the workflow, not left to memory.</p>
           <div className="lp-grid4">
-            {WHY.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="lp-tint rv">
+            {WHY.map(({ icon: Icon, title, text }, i) => (
+              <article key={title} className="lp-tint rv" style={{ "--d": `${i * 0.1}s` }}>
                 <div className="lp-ico"><Icon size={20} /></div>
                 <h4>{title}</h4><p>{text}</p>
               </article>
@@ -172,8 +173,8 @@ export default function Landing() {
           <h2 className="rv">One platform, four workspaces</h2>
           <p className="lp-sub rv">Each role gets a focused view of the same fleet data.</p>
           <div className="lp-grid4">
-            {ROLES.map(([Icon, name, text]) => (
-              <article key={name} className="lp-card rv">
+            {ROLES.map(([Icon, name, text], i) => (
+              <article key={name} className="lp-card rv" style={{ "--d": `${i * 0.1}s` }}>
                 <div className="lp-ico"><Icon size={20} /></div>
                 <h4>{name}</h4><p>{text}</p>
               </article>
@@ -183,12 +184,20 @@ export default function Landing() {
 
         <section id="faq" className="lp-block lp-faq">
           <h2 className="rv">Frequently asked questions</h2>
-          <div className="lp-faq-grid">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="lp-card rv">
-                <summary>{q}<ChevronDown size={18} /></summary>
-                <p>{a}</p>
-              </details>
+          <div className="lp-faq-list">
+            {FAQ.map(([q, a], i) => (
+              /* wrapper keeps a static className so React never wipes the reveal classes */
+              <div key={q} className="rv" style={{ "--d": `${i * 0.08}s` }}>
+                <div className={`lp-card lp-acc ${faqOpen === i ? "open" : ""}`}>
+                  <button id={`faq-q-${i}`} className="lp-acc-q" aria-expanded={faqOpen === i} aria-controls={`faq-a-${i}`}
+                    onClick={() => setFaqOpen(faqOpen === i ? -1 : i)}>
+                    {q}<ChevronDown size={18} />
+                  </button>
+                  <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className="lp-acc-a">
+                    <div><p>{a}</p></div>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         </section>
@@ -210,7 +219,7 @@ export default function Landing() {
           </nav>
         </div>
         <small>© {new Date().getFullYear()} FleetOps. All rights reserved.</small>
-        <div className="lp-wordmark" aria-hidden="true">FleetOps</div>
+        <div className="lp-wordmark rv" aria-hidden="true">FleetOps</div>
       </footer>
     </div>
   );
