@@ -60,7 +60,12 @@ const loginUser = async (req, res) => {
     }, process.env.JWT_SECRET)
 
 
-    res.cookie("token", token)
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none",
+        path: "/",
+    });
 
     res.status(200).json({
         message: "Login Successfull",
@@ -71,9 +76,11 @@ const loginUser = async (req, res) => {
 }
 
 const logoutUser = async (req, res) => {
-    res.cookie('token', "", {
+    res.clearCookie("token", {
         httpOnly: true,
-        expries: new Date(0)
+        secure: true,
+        sameSite: "none",
+        path: "/",
     });
 
     res.status(200).json({
@@ -135,7 +142,7 @@ const deletUser = async (req, res) => {
                 message: "user not found"
             });
         }
-        
+
         await usermodel.findByIdAndDelete(id);
         res.status(200).json({
             success: true,
