@@ -11,23 +11,13 @@ const MaintenanceRouter = require("./Routes/Maintenance.routes");
 
 const app = express();
 
-const allowedOrigins = [
-  "https://fleetops-management.vercel.app",
-  "http://localhost:5173",
-];
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Requests without an Origin header (e.g. health checks) are allowed.
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error("Not allowed by CORS"));
-    },
-    credentials: true,
-  })
-);
+app.use(cors({
+  origin: "https://fleetops-management.vercel.app",
+  credentials: true
+}));
+
+
 
 app.use(express.json());
 app.use(cookieParser());

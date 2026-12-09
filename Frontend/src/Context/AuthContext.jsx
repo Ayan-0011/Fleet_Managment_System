@@ -22,18 +22,37 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (formData) => {
     setLoading(true);
+
     try {
       const res = await api.post("/api/auth/login", formData);
-      await getUser();
-      return { success: true, message: res.data.message };
+
+      const loggedInUser = await getUser();
+
+      if (!loggedInUser) {
+        return {
+          success: false,
+          message: "Login succeeded but user session could not be verified."
+        };
+      }
+
+      return {
+        success: true,
+        message: res.data.message
+      };
+
     } catch (error) {
-      setLoading(false);
+      setUser(null);
+
       return {
         success: false,
-        message: error.response?.data?.message || "Login Failed",
+        message: error.response?.data?.message || "Login Failed"
       };
+
+    } finally {
+      setLoading(false);
     }
   };
+ 
 
   const logout = async () => {
     try {
