@@ -1,26 +1,26 @@
-import axios from 'axios'
+import api from "./api";
 
 export const createUser = async (data) => {
-    const res = await axios.post(`http://localhost:3000/api/auth/register`, data, { withCredentials: true });
-    return res.data
-}
+  const res = await api.post("/api/auth/register", data);
+  return res.data;
+};
 
 export const getMe = async () => {
-     const res = await axios.get('http://localhost:3000/api/auth/me', { withCredentials: true });
-    return res.data
-}
+  const res = await api.get("/api/auth/me");
+  return res.data;
+};
 
 export const getUser = async () => {
-    const res = await axios.get('http://localhost:3000/api/auth/users', { withCredentials: true });
-    return res.data
-}
+  const res = await api.get("/api/auth/users");
+  return res.data;
+};
 
 export const editUser = async (id, data) => {
-    const res = await axios.patch(`http://localhost:3000/api/auth/users/${id}`, data, { withCredentials: true });
-    return res.data
-}
+  const res = await api.patch(`/api/auth/users/${id}`, data);
+  return res.data;
+};
 
 export const deletUser = async (id) => {
-    const res = await axios.delete(`http://localhost:3000/api/auth/users/${id}`, { withCredentials: true });
-    return res.data
-}
+  const res = await api.delete(`/api/auth/users/${id}`);
+  return res.data;
+};

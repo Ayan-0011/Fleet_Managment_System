@@ -62,8 +62,8 @@ const loginUser = async (req, res) => {
 
     res.cookie("token", token, {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         path: "/",
     });
 
@@ -78,8 +78,8 @@ const loginUser = async (req, res) => {
 const logoutUser = async (req, res) => {
     res.clearCookie("token", {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         path: "/",
     });
 
@@ -142,7 +142,7 @@ const deletUser = async (req, res) => {
                 message: "user not found"
             });
         }
-
+        
         await usermodel.findByIdAndDelete(id);
         res.status(200).json({
             success: true,

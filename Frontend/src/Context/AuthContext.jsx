@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../Service/api";
 
@@ -12,8 +11,10 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.get("/api/auth/me");
       setUser(res.data.user);
+      return res.data.user;
     } catch (error) {
       setUser(null);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -21,18 +22,12 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (formData) => {
     setLoading(true);
-
     try {
       const res = await api.post("/api/auth/login", formData);
       await getUser();
-
-      return {
-        success: true,
-        message: res.data.message,
-      };
+      return { success: true, message: res.data.message };
     } catch (error) {
       setLoading(false);
-
       return {
         success: false,
         message: error.response?.data?.message || "Login Failed",
@@ -45,7 +40,7 @@ export const AuthProvider = ({ children }) => {
       await api.post("/api/auth/logout");
       setUser(null);
     } catch (error) {
-      console.log(error);
+      console.error("Logout failed:", error);
     }
   };
 
@@ -55,15 +50,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        role: user?.role,
-        loading,
-        login,
-        logout,
-        getUser,
-        setUser,
-      }}
+      value={{ user, role: user?.role, loading, login, logout, getUser, setUser }}
     >
       {children}
     </AuthContext.Provider>

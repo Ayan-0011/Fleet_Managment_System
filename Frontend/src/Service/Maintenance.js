@@ -1,20 +1,16 @@
-import axios from "axios"
+import api from "./api";
 
 export const getAllmaintenance = async () => {
-    const res = await axios.get('http://localhost:3000/api/maintenance', {
-        withCredentials: true
-    });
-    return res.data;
-}
+  const res = await api.get("/api/maintenance");
+  return res.data;
+};
 
 export const getSinglemaintenance = async (id) => {
-    const res = await axios.get(`http://localhost:3000/api/maintenance/${id}`, {
-        withCredentials: true
-    });
-    return res.data;
-}
+  const res = await api.get(`/api/maintenance/${id}`);
+  return res.data;
+};
 
 export const AddMaintenancerecord = async (data) => {
-    const res = await axios.post(`http://localhost:3000/api/maintenance/create`, data, { withCredentials: true });
-    return res.data
-}
+  const res = await api.post("/api/maintenance/create", data);
+  return res.data;
+};
