@@ -5,10 +5,8 @@ const UserModel = require('../Model/UserModel');
 const protect = async (req, res, next) => {
     try {
 
-        // 1) pehle cookie se token lo
         let token = req.cookies?.token;
 
-        // 2) cookie na mile (cross-site block ho gayi) to Authorization header se lo
         if (!token && req.headers.authorization?.startsWith("Bearer ")) {
             token = req.headers.authorization.split(" ")[1];
         }

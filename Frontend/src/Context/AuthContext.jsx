@@ -27,7 +27,6 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post("/api/auth/login", formData);
 
-      // token save karo, taaki /me aur baaki API calls header se chal jaayein
       if (res.data.token) {
         localStorage.setItem("token", res.data.token);
       }
