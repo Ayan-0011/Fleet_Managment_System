@@ -13,10 +13,12 @@ const app = express();
 
 
 app.use(cors({
-  origin: "https://fleetops-management.vercel.app",
+  origin: [
+    "http://localhost:5173",
+    "https://fleetops-management.vercel.app"
+  ],
   credentials: true
 }));
-
 
 
 app.use(express.json());

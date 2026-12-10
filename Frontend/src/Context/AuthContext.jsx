@@ -20,38 +20,33 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const login = async (formData) => {
+ const login = async (formData) => {
     setLoading(true);
 
     try {
-      const res = await api.post("/api/auth/login", formData);
+        const res = await api.post("/api/auth/login", formData);
 
-      const loggedInUser = await getUser();
+        const userRes = await api.get("/api/auth/me");
 
-      if (!loggedInUser) {
+        setUser(userRes.data.user);
+
         return {
-          success: false,
-          message: "Login succeeded but user session could not be verified."
+            success: true,
+            message: res.data.message
         };
-      }
-
-      return {
-        success: true,
-        message: res.data.message
-      };
 
     } catch (error) {
-      setUser(null);
+        setUser(null);
 
-      return {
-        success: false,
-        message: error.response?.data?.message || "Login Failed"
-      };
+        return {
+            success: false,
+            message: error.response?.data?.message || "Login Failed"
+        };
 
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+};
  
 
   const logout = async () => {
