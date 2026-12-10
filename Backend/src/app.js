@@ -10,14 +10,16 @@ const FuelRouter = require("./Routes/fuel.Routes");
 const MaintenanceRouter = require("./Routes/Maintenance.routes");
 
 const app = express();
-
+app.set("trust proxy", 1);
 
 app.use(cors({
   origin: [
     "http://localhost:5173",
     "https://fleetops-management.vercel.app"
   ],
-  credentials: true
+  credentials: true,
+  allowedHeaders: ["Content-Type", "Authorization"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 }));
 
 

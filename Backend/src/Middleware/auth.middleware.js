@@ -5,8 +5,13 @@ const UserModel = require('../Model/UserModel');
 const protect = async (req, res, next) => {
     try {
 
-        // cookies se token lena 
-        const token = req.cookies.token;
+        // 1) pehle cookie se token lo
+        let token = req.cookies?.token;
+
+        // 2) cookie na mile (cross-site block ho gayi) to Authorization header se lo
+        if (!token && req.headers.authorization?.startsWith("Bearer ")) {
+            token = req.headers.authorization.split(" ")[1];
+        }
 
         if (!token) {
             return res.status(401).json({
@@ -22,12 +27,11 @@ const protect = async (req, res, next) => {
 
         if (!user) {
             return res.status(401).json({
-                messgae: "User Not found"
+                message: "User Not found"
             });
         }
 
         //req me user attach karna 
-
         req.user = user;
 
         //next middleware or controller chalana without next() yaha pr ruk jaayega

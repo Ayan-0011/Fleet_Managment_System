@@ -13,6 +13,7 @@ export const AuthProvider = ({ children }) => {
       setUser(res.data.user);
       return res.data.user;
     } catch (error) {
+      localStorage.removeItem("token");
       setUser(null);
       return null;
     } finally {
@@ -20,41 +21,49 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
- const login = async (formData) => {
+  const login = async (formData) => {
     setLoading(true);
 
     try {
-        const res = await api.post("/api/auth/login", formData);
+      const res = await api.post("/api/auth/login", formData);
 
-        const userRes = await api.get("/api/auth/me");
+      // token save karo, taaki /me aur baaki API calls header se chal jaayein
+      if (res.data.token) {
+        localStorage.setItem("token", res.data.token);
+      }
 
-        setUser(userRes.data.user);
+      const userRes = await api.get("/api/auth/me");
 
-        return {
-            success: true,
-            message: res.data.message
-        };
+      setUser(userRes.data.user);
+
+      return {
+        success: true,
+        message: res.data.message
+      };
 
     } catch (error) {
-        setUser(null);
+      localStorage.removeItem("token");
+      setUser(null);
 
-        return {
-            success: false,
-            message: error.response?.data?.message || "Login Failed"
-        };
+      return {
+        success: false,
+        message: error.response?.data?.message || "Login Failed"
+      };
 
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
- 
+  };
+
 
   const logout = async () => {
     try {
       await api.post("/api/auth/logout");
-      setUser(null);
     } catch (error) {
       console.error("Logout failed:", error);
+    } finally {
+      localStorage.removeItem("token");
+      setUser(null);
     }
   };
 

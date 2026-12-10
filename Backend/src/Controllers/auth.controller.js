@@ -3,6 +3,16 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 
+const isLocal = process.env.NODE_ENV === "development";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: !isLocal,
+    sameSite: isLocal ? "lax" : "none",
+    path: "/",
+};
+
+
 const registerUser = async (req, res) => {
 
     const { name, email, password, phone, role, profileImage } = req.body;
@@ -57,32 +67,28 @@ const loginUser = async (req, res) => {
     const token = jwt.sign({
         id: userdata._id,
         role: userdata.role
-    }, process.env.JWT_SECRET)
+    }, process.env.JWT_SECRET, { expiresIn: "1d" })
 
 
     res.cookie("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-        path: "/",
+        ...cookieOptions,
         maxAge: 24 * 60 * 60 * 1000,
     });
 
+    // password hash frontend ko nahi bhejna
+    const safeUser = userdata.toObject();
+    delete safeUser.password;
+
     res.status(200).json({
         message: "Login Successfull",
-        userdata,
+        userdata: safeUser,
         token
     })
 
 }
 
 const logoutUser = async (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-        path: "/",
-    });
+    res.clearCookie("token", cookieOptions);
 
     res.status(200).json({
         message: "Logout Successful"
@@ -92,7 +98,7 @@ const logoutUser = async (req, res) => {
 const getUser = async (req, res) => {
 
     try {
-        const Alluser = await usermodel.find();
+        const Alluser = await usermodel.find().select("-password");
         res.status(200).json({
 
             message: "All user is here",
@@ -139,7 +145,7 @@ const deletUser = async (req, res) => {
         const user = await usermodel.findById(id);
 
         if (!user) {
-            res.status(404).json({
+            return res.status(404).json({
                 message: "user not found"
             });
         }
